@@ -1,5 +1,5 @@
 {
-  "name": "play-tailwind",
+  "name": "bamboozled_site",
   "version": "2.0.0",
   "description": "",
   "main": "tailwind.config.js",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/uideck/play-tailwind.git"
+    "url": "git+https://github.com/Daanyalm/bamboozled_site.git"
   },
   "keywords": [],
   "author": "",

@@ -1,158 +1,85 @@
 (function () {
   "use strict";
 
-  // ======= Sticky
-  window.onscroll = function () {
-    const ud_header = document.querySelector(".ud-header");
-    const sticky = ud_header.offsetTop;
-    const logo = document.querySelectorAll(".header-logo");
+  const header = document.querySelector("[data-site-header]");
+  const mobileToggle = document.querySelector("[data-mobile-toggle]");
+  const mobileMenu = document.querySelector("[data-mobile-menu]");
+  const backToTop = document.querySelector("[data-back-to-top]");
+  const faqButtons = document.querySelectorAll("[data-faq-button]");
+  const waitlistForms = document.querySelectorAll("[data-waitlist-form]");
 
-    if (window.pageYOffset > sticky) {
-      ud_header.classList.add("sticky");
-    } else {
-      ud_header.classList.remove("sticky");
+  const syncHeader = () => {
+    if (!header) {
+      return;
     }
 
-    if(logo.length) {
-      // === logo change
-      if (ud_header.classList.contains("sticky")) {
-        document.querySelector(".header-logo").src =
-          "assets/images/logo/logo.svg"
-      } else {
-        document.querySelector(".header-logo").src =
-          "assets/images/logo/logo-white.svg"
-      }
-    }
-
-    if (document.documentElement.classList.contains("dark")) {
-      if(logo.length) {
-        // === logo change
-        if (ud_header.classList.contains("sticky")) {
-          document.querySelector(".header-logo").src =
-            "assets/images/logo/logo-white.svg"
-        } 
-      }
-    }
-
-    // show or hide the back-top-top button
-    const backToTop = document.querySelector(".back-to-top");
-    if (
-      document.body.scrollTop > 50 ||
-      document.documentElement.scrollTop > 50
-    ) {
-      backToTop.style.display = "flex";
-    } else {
-      backToTop.style.display = "none";
-    }
+    header.classList.toggle("is-sticky", window.scrollY > 16);
   };
 
-  // ===== responsive navbar
-  let navbarToggler = document.querySelector("#navbarToggler");
-  const navbarCollapse = document.querySelector("#navbarCollapse");
-
-  navbarToggler.addEventListener("click", () => {
-    navbarToggler.classList.toggle("navbarTogglerActive");
-    navbarCollapse.classList.toggle("hidden");
-  });
-
-  //===== close navbar-collapse when a  clicked
-  document
-    .querySelectorAll("#navbarCollapse ul li:not(.submenu-item) a")
-    .forEach((e) =>
-      e.addEventListener("click", () => {
-        navbarToggler.classList.remove("navbarTogglerActive");
-        navbarCollapse.classList.add("hidden");
-      })
-    );
-
-  // ===== Sub-menu
-  const submenuItems = document.querySelectorAll(".submenu-item");
-  submenuItems.forEach((el) => {
-    el.querySelector("a").addEventListener("click", () => {
-      el.querySelector(".submenu").classList.toggle("hidden");
+  if (mobileToggle && mobileMenu) {
+    mobileToggle.addEventListener("click", () => {
+      const expanded = mobileToggle.getAttribute("aria-expanded") === "true";
+      mobileToggle.setAttribute("aria-expanded", String(!expanded));
+      mobileMenu.classList.toggle("hidden");
     });
-  });
 
-  // ===== Faq accordion
-  const faqs = document.querySelectorAll(".single-faq");
-  faqs.forEach((el) => {
-    el.querySelector(".faq-btn").addEventListener("click", () => {
-      el.querySelector(".icon").classList.toggle("rotate-180");
-      el.querySelector(".faq-content").classList.toggle("hidden");
+    document.querySelectorAll("[data-mobile-menu] a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileToggle.setAttribute("aria-expanded", "false");
+        mobileMenu.classList.add("hidden");
+      });
     });
-  });
-
-  // ===== wow js
-  new WOW().init();
-
-  // ====== scroll top js
-  function scrollTo(element, to = 0, duration = 500) {
-    const start = element.scrollTop;
-    const change = to - start;
-    const increment = 20;
-    let currentTime = 0;
-
-    const animateScroll = () => {
-      currentTime += increment;
-
-      const val = Math.easeInOutQuad(currentTime, start, change, duration);
-
-      element.scrollTop = val;
-
-      if (currentTime < duration) {
-        setTimeout(animateScroll, increment);
-      }
-    };
-
-    animateScroll();
   }
 
-  Math.easeInOutQuad = function (t, b, c, d) {
-    t /= d / 2;
-    if (t < 1) return (c / 2) * t * t + b;
-    t--;
-    return (-c / 2) * (t * (t - 2) - 1) + b;
-  };
+  faqButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const answer = button.parentElement?.querySelector("[data-faq-answer]");
+      const icon = button.querySelector("[data-faq-icon]");
+      const expanded = button.getAttribute("aria-expanded") === "true";
 
-  document.querySelector(".back-to-top").onclick = () => {
-    scrollTo(document.documentElement);
-  };
-
-    /* ========  themeSwitcher start ========= */
-
-  // themeSwitcher
-  const themeSwitcher = document.getElementById('themeSwitcher');
-
-  // Theme Vars
-  const userTheme = localStorage.getItem('theme');
-  const systemTheme = window.matchMedia('(prefers-color0scheme: dark)').matches;
-
-  // Initial Theme Check
-  const themeCheck = () => {
-    if (userTheme === 'dark' || (!userTheme && systemTheme)) {
-      document.documentElement.classList.add('dark');
-      return;
-    }
-  };
-
-  // Manual Theme Switch
-  const themeSwitch = () => {
-    if (document.documentElement.classList.contains('dark')) {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-      return;
-    }
-
-    document.documentElement.classList.add('dark');
-    localStorage.setItem('theme', 'dark');
-  };
-
-  // call theme switch on clicking buttons
-  themeSwitcher.addEventListener('click', () => {
-    themeSwitch();
+      button.setAttribute("aria-expanded", String(!expanded));
+      if (answer) {
+        answer.hidden = expanded;
+      }
+      if (icon) {
+        icon.textContent = expanded ? "+" : "-";
+      }
+    });
   });
 
-  // invoke theme check on initial load
-  themeCheck();
-  /* ========  themeSwitcher End ========= */
+  if (backToTop) {
+    const toggleBackToTop = () => {
+      backToTop.classList.toggle("hidden", window.scrollY < 400);
+    };
+
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener("scroll", toggleBackToTop);
+    toggleBackToTop();
+  }
+
+  waitlistForms.forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      const action = form.getAttribute("action") || "";
+      const placeholder = action.includes("PASTE_YOUR_KIT_FORM_ACTION_HERE");
+
+      if (!placeholder) {
+        return;
+      }
+
+      event.preventDefault();
+      const message = form.querySelector("[data-form-message]");
+
+      if (message) {
+        message.textContent =
+          "Add your real Kit form action to this form and submissions will start flowing.";
+        message.classList.remove("hidden");
+      }
+    });
+  });
+
+  window.addEventListener("scroll", syncHeader);
+  syncHeader();
 })();
